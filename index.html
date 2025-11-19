@@ -3,28 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calculadora de Calorías con Déficit</title>
+  <title>Calculadora de Calorías con Déficit + Registro de Comidas</title>
+  <link href="style.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    body { background: linear-gradient(180deg,#f7fbff,#eef6ff); }
-    .card { border-radius: 1rem; }
-    .result { font-weight: 600; font-size: 1.1rem; }
-    .small-muted { font-size: .85rem; color: #6c757d; }
-  </style>
 </head>
 <body>
   <div class="container py-5">
     <div class="row justify-content-center">
-      <div class="col-lg-8">
+      <div class="col-lg-10">
         <div class="card shadow-sm">
           <div class="card-body p-4">
             <h2 class="card-title mb-2">Calculadora de Calorías con Déficit</h2>
-            <p class="small-muted">Basada en Mifflin–St Jeor. Introduce tus datos, elige tu nivel de actividad y tipo de déficit. Incluye desglose estimado de macronutrientes para una dieta alta en proteínas (hipertrofia).</p>
+            <p class="small-muted">Incluye sección para registrar tus alimentos.
+            Tablas en crudo y leche en ml.</p>
 
+            <!-- FORM ORIGINAL -->
             <form id="calcForm" class="row g-3">
               <div class="col-md-4">
                 <label class="form-label">Edad</label>
-                <input type="number" min="0" step="1" class="form-control" id="edad" value="29" required>
+                <input type="number" class="form-control" id="edad" value="29" required>
               </div>
 
               <div class="col-md-4">
@@ -37,39 +34,38 @@
 
               <div class="col-md-4">
                 <label class="form-label">Peso (kg)</label>
-                <input type="number" min="0" step="0.1" class="form-control" id="peso" value="87" required>
+                <input type="number" class="form-control" id="peso" value="87" required>
               </div>
 
               <div class="col-md-6">
                 <label class="form-label">Altura (cm)</label>
-                <input type="number" min="0" step="0.1" class="form-control" id="altura" value="175" required>
+                <input type="number" class="form-control" id="altura" value="175" required>
               </div>
 
               <div class="col-md-6">
                 <label class="form-label">Frecuencia de actividad</label>
                 <select id="frecuencia" class="form-select">
-                  <option value="sedentario">Sedentario (sin ejercicio o actividad mínima)</option>
-                  <option value="ligero">Ligero (1-3 entrenamientos por semana, actividad suave)</option>
-                  <option value="moderado" >Moderado (3-5 entrenamientos por semana, esfuerzo moderado)</option>
-                  <option value="intenso"selected>Intenso (6-7 entrenamientos por semana, alta exigencia)</option>
-                  <option value="muy intenso">Muy intenso (entrenamiento o trabajo físico diario extenuante)</option>
+                  <option value="sedentario">Sedentario</option>
+                  <option value="ligero">Ligero</option>
+                  <option value="moderado">Moderado</option>
+                  <option value="intenso" selected>Intenso</option>
+                  <option value="muy intenso">Muy intenso</option>
                 </select>
               </div>
 
               <div class="col-12">
                 <label class="form-label">Tipo de déficit</label>
-                <div class="btn-group" role="group" aria-label="Tipo déficit">
-                  <input type="radio" class="btn-check" name="deficit" id="def_mod" autocomplete="off" value="moderado" checked>
+                <div class="btn-group" role="group">
+                  <input type="radio" class="btn-check" name="deficit" id="def_mod" value="moderado" checked>
                   <label class="btn btn-outline-primary" for="def_mod">Moderado (−15%)</label>
 
-                  <input type="radio" class="btn-check" name="deficit" id="def_agr" autocomplete="off" value="agresivo">
-                  <label class="btn btn-outline-primary" for="def_agr" >Agresivo (−25%)</label>
+                  <input type="radio" class="btn-check" name="deficit" id="def_agr" value="agresivo">
+                  <label class="btn btn-outline-primary" for="def_agr">Agresivo (−25%)</label>
                 </div>
               </div>
 
               <div class="col-12 text-end">
                 <button type="button" id="calcBtn" class="btn btn-primary">Calcular</button>
-                <button type="button" id="resetBtn" class="btn btn-outline-secondary">Limpiar</button>
               </div>
             </form>
 
@@ -78,136 +74,57 @@
             <div id="resultCard" class="mt-3 d-none">
               <div class="alert alert-light border">
                 <div class="row">
-                  <div class="col-md-4">Tasa Metabólica Basal (TMB)</div>
-                  <div class="col-md-8 text-end result" id="tmbOut">— kcal</div>
-                </div>
-                <div class="row mt-2">
-                  <div class="col-md-4">Calorías de mantenimiento</div>
-                  <div class="col-md-8 text-end result" id="mantOut">— kcal</div>
-                </div>
-                <div class="row mt-2">
-                  <div class="col-md-4">Calorías con déficit (días de entrenamiento)</div>
+                  <div class="col-md-4">Calorías objetivo con déficit</div>
                   <div class="col-md-8 text-end result" id="defOut">— kcal</div>
-                </div>
-                <div class="row mt-2">
-                  <div class="col-md-4">Calorías con déficit (día de descanso)</div>
-                  <div class="col-md-8 text-end result text-success" id="descOut">— kcal</div>
-                </div>
-                <hr>
-                <h6>Desglose estimado de macronutrientes (alta proteína)</h6>
-                <ul class="small-muted" id="macroOut">
-                  <li>Proteínas: — g (≈2.2 g/kg)</li>
-                  <li>Grasas: — g (≈25% del total calórico)</li>
-                  <li>Carbohidratos: — g (restante de las calorías)</li>
-                </ul>
-
-                <div class="d-flex justify-content-end mt-3">
-                  <button id="copyBtn" class="btn btn-sm btn-outline-success me-2">Copiar resultados</button>
-                  <a id="downloadCsv" class="btn btn-sm btn-outline-secondary" href="#" download="calculo_calorias.csv">Descargar CSV</a>
                 </div>
               </div>
             </div>
 
-            <div id="errorBox" class="alert alert-danger d-none mt-3" role="alert"></div>
+            <!-- REGISTRO DE COMIDAS -->
+            <h4 class="mt-4">Registro de comidas</h4>
+            <p class="small-muted">Huevo en unidades. Leche en ml. Resto en gramos.</p>
 
-            <p class="small-muted mt-2">Nota: esta calculadora es orientativa. Los macronutrientes están calculados para una dieta enfocada en ganancia muscular o definición con alta proteína.</p>
+            <div class="row g-3" id="foodForm">
+              <div class="col-md-5">
+                <select class="form-select" id="foodName">
+                  <option value="huevo">Huevo</option>
+                  <option value="avena">Avena</option>
+                  <option value="arroz">Arroz blanco</option>
+                  <option value="pollo">Pechuga de pollo</option>
+                  <option value="leche">Leche</option>
+                  <option value="miel">Miel</option>
+                  <option value="tomate">Tomate</option>
+                  <option value="lechuga">Lechuga</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <input type="number" class="form-control" id="foodGrams" placeholder="g / ml / unidades">
+              </div>
+              <div class="col-md-2">
+                <button class="btn btn-success w-100" id="addFoodBtn">Agregar</button>
+              </div>
+            </div>
+
+            <ul class="list-group mt-3" id="foodList"></ul>
+
+            <div class="alert alert-info mt-3 d-none" id="foodTotalBox">
+              <b>Total del día:</b> <span id="foodTotal">0</span> kcal<br>
+              <b>Proteína:</b> <span id="foodProt">0</span> g<br>
+              <b>Carbohidratos:</b> <span id="foodCarb">0</span> g<br>
+              <b>Grasas:</b> <span id="foodFat">0</span> g<br><br>
+              <b>Diferencia calórica:</b> <span id="foodDiff">—</span><br>
+              <b>Diferencia proteína:</b> <span id="protDiff">—</span><br>
+              <b>Diferencia carbohidratos:</b> <span id="carbDiff">—</span><br>
+              <b>Diferencia grasas:</b> <span id="fatDiff">—</span>
+            </div>
+
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
-    function calcularTMB(sexo, peso, altura, edad) {
-      return sexo === 'hombre'
-        ? 10 * peso + 6.25 * altura - 5 * edad + 5
-        : 10 * peso + 6.25 * altura - 5 * edad - 161;
-    }
-
-    function factorActividad(frecuencia) {
-      const niveles = {
-        'sedentario': 1.2,
-        'ligero': 1.375,
-        'moderado': 1.55,
-        'intenso': 1.725,
-        'muy intenso': 1.9
-      };
-      if (!(frecuencia in niveles)) throw new Error('Frecuencia no válida.');
-      return niveles[frecuencia];
-    }
-
-    function aplicarDeficit(calMant, tipo) {
-      return tipo === 'moderado' ? calMant * 0.85 : calMant * 0.75;
-    }
-
-    function calcularMacros(calorias, peso) {
-      const prote = peso * 2.2; // g
-      const kcal_prot = prote * 4;
-      const grasas = calorias * 0.25 / 9; // g
-      const kcal_grasas = grasas * 9;
-      const carbo = (calorias - (kcal_prot + kcal_grasas)) / 4; // g
-      return { prote, grasas, carbo };
-    }
-
-    const form = document.getElementById('calcForm');
-    const calcBtn = document.getElementById('calcBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const resultCard = document.getElementById('resultCard');
-    const tmbOut = document.getElementById('tmbOut');
-    const mantOut = document.getElementById('mantOut');
-    const defOut = document.getElementById('defOut');
-    const descOut = document.getElementById('descOut');
-    const macroOut = document.getElementById('macroOut');
-    const errorBox = document.getElementById('errorBox');
-
-    function formatNumber(n) {
-      return Math.round(n).toLocaleString('es-ES');
-    }
-
-    function clearError() {
-      errorBox.classList.add('d-none');
-    }
-
-    calcBtn.addEventListener('click', () => {
-      clearError();
-      try {
-        const edad = parseInt(document.getElementById('edad').value);
-        const sexo = document.getElementById('sexo').value;
-        const peso = parseFloat(document.getElementById('peso').value);
-        const altura = parseFloat(document.getElementById('altura').value);
-        const frecuencia = document.getElementById('frecuencia').value;
-        const tipo = document.querySelector('input[name="deficit"]:checked').value;
-
-        const tmb = calcularTMB(sexo, peso, altura, edad);
-        const mant = tmb * factorActividad(frecuencia);
-        const def = aplicarDeficit(mant, tipo);
-        const desc = aplicarDeficit(tmb * 1.45, tipo);
-
-        const macros = calcularMacros(def, peso);
-
-        tmbOut.textContent = `${formatNumber(tmb)} kcal`;
-        mantOut.textContent = `${formatNumber(mant)} kcal`;
-        defOut.textContent = `${formatNumber(def)} kcal`;
-        descOut.textContent = `${formatNumber(desc)} kcal`;
-        macroOut.innerHTML = `
-          <li>Proteínas: ${formatNumber(macros.prote)} g (≈2.2 g/kg)</li>
-          <li>Grasas: ${formatNumber(macros.grasas)} g (≈25% del total calórico)</li>
-          <li>Carbohidratos: ${formatNumber(macros.carbo)} g (restante de las calorías)</li>
-        `;
-
-        resultCard.classList.remove('d-none');
-      } catch (e) {
-        errorBox.textContent = e.message;
-        errorBox.classList.remove('d-none');
-      }
-    });
-
-    resetBtn.addEventListener('click', () => {
-      form.reset();
-      resultCard.classList.add('d-none');
-    });
-  </script>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

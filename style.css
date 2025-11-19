@@ -1,0 +1,16 @@
+body {
+  background: #f8f9fa;
+}
+.small-muted {
+  font-size: 0.85rem;
+  color: #666;
+}
+.result {
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+.list-group-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
